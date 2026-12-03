@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar: pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">Token Radar · model radar-2</p>
+    <h1>Which pre-token protocol is worth farming next?</h1>
+    <p class="lede">Every protocol in the snapshot that records no token, ranked by what its token
+    launch would be worth — from the snapshot's own figures, not a list of names.
+    A protocol is shown as recording no token, never as having none.</p>
+    <dl class="stats" id="stats"></dl>
+    <p class="src" id="src"></p>
+  </div>
+</header>
+<main class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Views">
+    <button data-tab="board" class="on">Board</button>
+    <button data-tab="live">Live tokens</button>
+    <button data-tab="setaside">Set aside</button>
+    <button data-tab="model">How the model works</button>
+  </nav>
+
+  <section id="view-board" class="view on">
+    <div class="controls">
+      <label>Search <input id="q" type="search" placeholder="name or slug" autocomplete="off"></label>
+      <label>Category <select id="cat"><option value="">All categories</option></select></label>
+      <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+      <label class="check"><input id="wl" type="checkbox"> Watchlist only</label>
+      <label>Sort <select id="sort">
+        <option value="rank">Rank (implied value)</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day change</option>
+        <option value="age">Age</option>
+      </select></label>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tablewrap">
+      <table id="board">
+        <thead><tr>
+          <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+          <th data-k="chains">Chains</th><th data-k="tvl" class="num">TVL</th>
+          <th data-k="growth" class="num">7d</th><th data-k="age" class="num">Age</th>
+          <th data-k="implied" class="num">Implied value</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Click a row for its detail view: the model breakdown and the farm plan.</p>
+    <article id="detail" class="detail" hidden></article>
+  </section>
+
+  <section id="view-live" class="view">
+    <h2>Live tokens — already trading, shown for reference</h2>
+    <p>These protocols already have a token that trades, so the board does not rank
+    them. Their values below are the market's own, not the model's.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">7d</th></tr></thead>
+      <tbody id="live-rows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-setaside" class="view">
+    <h2>Set aside — records no token, but not a launch</h2>
+    <p>These protocols record no token in the snapshot, yet the board does not rank
+    them: each is a wrapped, staked or bridged product of a token that already
+    trades, a centralised exchange, or a versioned pool of another protocol. A
+    wrapped token is not a protocol still waiting on a launch of its own.</p>
+    <dl class="reasons" id="reasons"></dl>
+  </section>
+
+  <section id="view-model" class="view">
+    <h2>How the model works</h2>
+    <p>Implied value = TVL × category multiple × growth multiplier × maturity multiplier.</p>
+    <ul class="formula">
+      <li><b>Category multiple.</b> For each category, the median market-cap-per-dollar-of-TVL
+        among the snapshot's launched tokens in that category (categories with fewer than
+        3 launched tokens use the global median), clamped to 0.05–1.00. It is a circulating
+        market-cap multiple, so the implied value is conservative: a new token's
+        fully-diluted value at launch would typically exceed its circulating market cap.</li>
+      <li><b>Growth multiplier.</b> 1 + (7-day TVL change, clamped to −60…+120%) × 0.5.</li>
+      <li><b>Maturity multiplier.</b> 0.60 at launch, rising to 1.00 after three years with
+        no token; unknown age counts as one year.</li>
+    </ul>
+    <h3>Comparables by category</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Category</th><th class="num">Launched</th><th class="num">Median mcap / TVL</th><th class="num">Multiple used</th></tr></thead>
+      <tbody id="comp-rows"></tbody>
+    </table></div>
+    <p class="fine">The board's implied value is this entry's own claim, never make.fun's. It does
+    not predict whether or when a token is issued.</p>
+  </section>
+</main>
+<footer class="wrap fine">
+  <p>Token Radar · model radar-2 · Data: the sealed DefiLlama snapshot, as of <span id="asof"></span>.
+  Farm plans are general information, not financial advice.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
