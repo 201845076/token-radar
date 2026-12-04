@@ -85,10 +85,10 @@
     rowsEl.innerHTML = list.map(function (r) {
       return '<tr data-slug="' + esc(r.slug) + '"' + (state.detail === r.slug ? ' class="sel"' : '') + '>' +
         '<td>' + r.rank + '</td>' +
-        '<td><b>' + esc(r.name) + '</b><span class="sub">' + esc(r.slug) + '</span>' +
+        '<td><b>' + esc(r.name) + '</b> <span class="sub inline">' + esc(r.slug) + '</span>' +
         (r.on_watchlist ? '<span class="badge">WATCHLIST</span>' : '') + '</td>' +
         '<td>' + esc(r.category || '—') + '</td>' +
-        '<td>' + esc(r.chains.slice(0, 3).join(', ')) + (r.chains.length > 3 ? ' +' + (r.chains.length - 3) : '') + '</td>' +
+        '<td>' + esc(r.chains.slice(0, 1).join(', ')) + (r.chains.length > 1 ? ' +' + (r.chains.length - 1) : '') + '</td>' +
         '<td class="num">' + money(r.tvl_usd) + '</td>' +
         '<td class="num">' + pct(r.change_7d) + '</td>' +
         '<td class="num">' + age(r.age_days) + '</td>' +
@@ -102,6 +102,22 @@
     if (!r) { detailEl.hidden = true; state.detail = null; return; }
     state.detail = slug;
     var base = r.tvl_usd * r.category_multiple;
+    var multNote;
+    if (r.multiple_source === 'category') {
+      multNote = 'The multiple is the median market-cap-per-dollar-of-TVL among the ' +
+        r.multiple_n + ' launched tokens in the ' + esc(r.category || 'Uncategorised') + ' category.';
+    } else if (!r.multiple_n) {
+      multNote = 'The multiple is the global median across all launched tokens: no ' +
+        esc(r.category || 'Uncategorised') + ' token has launched in the snapshot, so the category sets no multiple of its own.';
+    } else {
+      multNote = 'The multiple is the global median across all launched tokens: only ' +
+        r.multiple_n + ' launched ' + esc(r.category || 'Uncategorised') + ' token' +
+        (r.multiple_n === 1 ? '' : 's') + ' in the snapshot' +
+        (r.multiple_category_median !== null && r.multiple_category_median !== undefined ? ' (median ' + r.multiple_category_median.toFixed(3) + '×)' : '') +
+        ', too few for the category to set its own multiple.';
+    }
+    var plan = (r.farm_plan && r.farm_plan.length ? r.farm_plan :
+      r.farm_steps.map(function (s) { return { text: s, cost: '', time: '' }; }));
     detailEl.innerHTML =
       '<h2>' + esc(r.name) + ' <span class="steps-meta">rank #' + r.rank + ' · ' + esc(r.slug) + '</span></h2>' +
       '<p>' + esc(r.category || 'Uncategorised') + ' · ' + esc(r.chains.join(', ')) +
@@ -119,10 +135,13 @@
       '<p class="steps-meta">Model: ' + money(r.tvl_usd) + ' TVL × ' + r.category_multiple.toFixed(3) +
       ' category multiple = ' + money(base) + ' base; × ' + r.growth_multiplier.toFixed(2) +
       ' growth × ' + r.maturity_multiplier.toFixed(2) + ' maturity = ' + money(r.implied_value_usd) +
-      '. The multiple is the median market-cap-per-dollar-of-TVL among launched tokens in the ' +
-      esc(r.category || 'Uncategorised') + ' category.</p>' +
-      '<h3>Farm plan</h3><ol>' +
-      r.farm_steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') +
+      '. ' + multNote + '</p>' +
+      '<h3>Farm plan</h3><ol class="plan">' +
+      plan.map(function (s) {
+        return '<li><span class="step-text">' + esc(s.text) + '</span>' +
+          (s.cost ? '<span class="chip">Cost: ' + esc(s.cost) + '</span>' : '') +
+          (s.time ? '<span class="chip">Time: ' + esc(s.time) + '</span>' : '') + '</li>';
+      }).join('') +
       '</ol>';
     detailEl.hidden = false;
     renderBoard();

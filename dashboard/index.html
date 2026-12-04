@@ -9,7 +9,7 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <p class="kicker">Token Radar · model radar-2</p>
+    <p class="kicker">Token Radar · model radar-3</p>
     <h1>Which pre-token protocol is worth farming next?</h1>
     <p class="lede">Every protocol in the snapshot that records no token, ranked by what its token
     launch would be worth — from the snapshot's own figures, not a list of names.
@@ -76,17 +76,35 @@
 
   <section id="view-model" class="view">
     <h2>How the model works</h2>
-    <p>Implied value = TVL × category multiple × growth multiplier × maturity multiplier.</p>
+    <p>Implied value = TVL × category multiple × growth multiplier × maturity multiplier.
+    Every input comes from the snapshot's own figures — a protocol's TVL, its 7-day
+    TVL change, and how long it has run with no token. No protocol is priced from a
+    hand-kept list of names: the multiple for a category is computed from the
+    snapshot's launched tokens in that category, and the same rule scores every row.</p>
     <ul class="formula">
       <li><b>Category multiple.</b> For each category, the median market-cap-per-dollar-of-TVL
-        among the snapshot's launched tokens in that category (categories with fewer than
-        3 launched tokens use the global median), clamped to 0.05–1.00. It is a circulating
-        market-cap multiple, so the implied value is conservative: a new token's
-        fully-diluted value at launch would typically exceed its circulating market cap.</li>
+        among the snapshot's launched tokens in that category, clamped to 0.05–1.00. A
+        category needs at least 3 launched tokens to set its own multiple: with fewer,
+        one token's ratio is too noisy to price a whole category — a single outlier
+        would dominate it — so those rows use the global median (0.223× across all
+        launched tokens) instead, and each row's detail view says which one it used and
+        how many launched tokens its category has. It is a circulating market-cap
+        multiple, so the implied value is conservative: a new token's fully-diluted
+        value at launch would typically exceed its circulating market cap.</li>
       <li><b>Growth multiplier.</b> 1 + (7-day TVL change, clamped to −60…+120%) × 0.5.</li>
       <li><b>Maturity multiplier.</b> 0.60 at launch, rising to 1.00 after three years with
         no token; unknown age counts as one year.</li>
     </ul>
+    <h3>How the farm plans are built</h3>
+    <p>Each plan is generated from the protocol's own record — its category, its chains,
+    its TVL and its age — never written by hand for a name. The first step is the
+    category's action (supply to a lending market, provide liquidity to a Dex, deposit
+    into a vault, bridge, stake, open a hedge, mint a stable asset, and so on); the
+    capital fits the TVL ($50–$250) and the hold fits the age (30–60 days). A second
+    step adds a different action for the same position — borrow against a deposit,
+    swap after a deposit, claim and re-deposit in a vault, re-hedge a perpetual — so
+    the plan is more than one move repeated. Every step states what it costs and how
+    long it takes.</p>
     <h3>Comparables by category</h3>
     <div class="tablewrap"><table>
       <thead><tr><th>Category</th><th class="num">Launched</th><th class="num">Median mcap / TVL</th><th class="num">Multiple used</th></tr></thead>
@@ -97,7 +115,7 @@
   </section>
 </main>
 <footer class="wrap fine">
-  <p>Token Radar · model radar-2 · Data: the sealed DefiLlama snapshot, as of <span id="asof"></span>.
+  <p>Token Radar · model radar-3 · Data: the sealed DefiLlama snapshot, as of <span id="asof"></span>.
   Farm plans are general information, not financial advice.</p>
 </footer>
 <script src="../data.js"></script>
